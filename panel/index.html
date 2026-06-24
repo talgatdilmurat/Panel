@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Panel">
+  <meta name="theme-color" content="#1A2A45">
+  <title>Panel</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ════════════════════════ SETUP ════════════════════════ -->
+  <section id="screen-setup" class="screen">
+    <div class="brand">
+      <h1 class="brand-title">Panel</h1>
+      <p class="brand-sub">Behavioral interview trainer · C1425</p>
+    </div>
+    <div class="card">
+      <label class="field-label" for="setup-key">Anthropic API key</label>
+      <input id="setup-key" class="field" type="password" autocomplete="off"
+             autocapitalize="off" autocorrect="off" spellcheck="false"
+             placeholder="sk-ant-…">
+      <p class="note">Your key is stored only on this device, in your browser. It is never
+        sent anywhere except Anthropic.</p>
+      <button id="setup-save" class="btn btn-primary btn-block">Save key</button>
+      <button id="setup-clear" class="btn btn-ghost btn-block">Clear key</button>
+      <p id="setup-status" class="status" role="status" aria-live="polite"></p>
+      <p class="note">
+        Need a key? Get one at
+        <a id="setup-link" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.
+      </p>
+      <button id="setup-back" class="btn btn-ghost btn-block hidden">Back</button>
+    </div>
+  </section>
+
+  <!-- ════════════════════════ HOME ════════════════════════ -->
+  <section id="screen-home" class="screen">
+    <header class="topbar">
+      <h1 class="topbar-title">Panel</h1>
+      <div class="topbar-actions">
+        <button id="to-history" class="icon-btn" title="History" aria-label="History">History</button>
+        <button id="to-setup" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
+      </div>
+    </header>
+
+    <div class="home-body">
+      <h2 class="section-h">Mode</h2>
+      <div class="mode-grid" id="mode-grid">
+        <button class="mode-btn" data-mode="realistic">
+          <span class="mode-name">Realistic</span>
+          <span class="mode-desc">One or two natural follow-ups. Feels like the real room.</span>
+        </button>
+        <button class="mode-btn" data-mode="brutal">
+          <span class="mode-name">Brutal</span>
+          <span class="mode-desc">Probes hard on every soft spot. Builds resilience.</span>
+        </button>
+        <button class="mode-btn" data-mode="coaching">
+          <span class="mode-name">Coaching</span>
+          <span class="mode-desc">A brief "this worked / fix this" note after each answer.</span>
+        </button>
+      </div>
+
+      <h2 class="section-h">Start a drill</h2>
+      <button id="start-random" class="btn btn-primary btn-block">Random question</button>
+
+      <div class="row">
+        <select id="competency-select" class="field select" aria-label="Pick a competency"></select>
+        <button id="start-competency" class="btn btn-secondary">Start</button>
+      </div>
+
+      <h2 class="section-h">Full mock panel</h2>
+      <button id="start-panel" class="btn btn-secondary btn-block">Run a 5-question panel</button>
+    </div>
+  </section>
+
+  <!-- ════════════════════════ INTERVIEW ════════════════════════ -->
+  <section id="screen-interview" class="screen">
+    <header class="topbar topbar-iv">
+      <div class="iv-meta">
+        <span id="iv-progress" class="iv-progress">Drill</span>
+        <span id="iv-competency" class="iv-competency"></span>
+      </div>
+      <button id="iv-end" class="btn btn-ghost btn-sm">End &amp; score</button>
+    </header>
+
+    <div class="iv-current">
+      <p id="iv-line" class="iv-line"></p>
+      <div class="iv-line-actions">
+        <button id="iv-replay" class="chip-btn" title="Replay question">↻ Replay</button>
+        <button id="iv-mute" class="chip-btn" title="Mute voice">🔊 Voice on</button>
+        <span id="iv-thinking" class="thinking hidden">thinking…</span>
+      </div>
+    </div>
+
+    <div id="iv-transcript" class="iv-transcript" aria-live="polite"></div>
+
+    <div class="iv-input">
+      <p id="iv-error" class="inline-error hidden"></p>
+
+      <div id="iv-voicewrap">
+        <button id="iv-mic" class="mic-btn">Tap to answer</button>
+        <p id="iv-interim" class="interim"></p>
+      </div>
+
+      <textarea id="iv-answer" class="field answer" rows="3"
+                placeholder="Your answer appears here — you can edit before sending."></textarea>
+
+      <div class="iv-input-row">
+        <button id="iv-toggle-input" class="link-btn">⌨ Type instead</button>
+        <button id="iv-send" class="btn btn-primary">Send answer</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════ SCORECARD ════════════════════════ -->
+  <section id="screen-scorecard" class="screen">
+    <header class="topbar">
+      <h1 id="sc-title" class="topbar-title">Scorecard</h1>
+    </header>
+
+    <div class="sc-body">
+      <div id="sc-panel-summary" class="card panel-summary hidden"></div>
+
+      <div id="sc-overall" class="card overall"></div>
+
+      <h2 class="section-h">Scores</h2>
+      <div id="sc-scores" class="rings"></div>
+
+      <h2 class="section-h">Flags</h2>
+      <div id="sc-flags" class="flags"></div>
+
+      <div class="two-col">
+        <div>
+          <h2 class="section-h">What worked</h2>
+          <ul id="sc-strengths" class="bullets good"></ul>
+        </div>
+        <div>
+          <h2 class="section-h">Fix next</h2>
+          <ul id="sc-fixes" class="bullets fix"></ul>
+        </div>
+      </div>
+
+      <div class="sc-actions">
+        <button id="sc-retry" class="btn btn-secondary">Retry this question</button>
+        <button id="sc-next" class="btn btn-primary hidden">Next question</button>
+        <button id="sc-home" class="btn btn-ghost">Home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════ HISTORY ════════════════════════ -->
+  <section id="screen-history" class="screen">
+    <header class="topbar">
+      <h1 class="topbar-title">History</h1>
+      <div class="topbar-actions">
+        <button id="hist-back" class="icon-btn">Home</button>
+      </div>
+    </header>
+
+    <div class="hist-body">
+      <h2 class="section-h">Story tracker</h2>
+      <div id="hist-tracker" class="tracker"></div>
+
+      <h2 class="section-h">Past sessions</h2>
+      <div id="hist-sessions" class="sessions"></div>
+
+      <button id="hist-clear" class="btn btn-ghost btn-block">Clear history</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- scripts in dependency order — no bundler -->
+<script src="js/config.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/data.js"></script>
+<script src="js/prompts.js"></script>
+<script src="js/api.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
